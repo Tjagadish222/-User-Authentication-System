@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ?: 'User Authentication System'">User Authentication System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🔐 AuthSystem</a>
+            <ul class="nav-links">
+                <!-- Navigation will be populated by JavaScript -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div th:fragment="content">
+        <!-- Content will be replaced by child templates -->
+    </div>
+
+    <!-- JavaScript -->
+    <script th:src="@{/js/auth.js}"></script>
+    <script th:if="${pageScript}" th:src="@{${pageScript}}"></script>
+</body>
+</html>

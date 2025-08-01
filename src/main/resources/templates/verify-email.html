@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification - User Authentication System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🔐 AuthSystem</a>
+            <ul class="nav-links">
+                <!-- Navigation will be populated by JavaScript -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Email Verification Content -->
+    <div class="container">
+        <div class="card auth-card" style="text-align: center;">
+            <div id="verificationContent">
+                <div class="loading" style="margin: 2rem auto;"></div>
+                <h2>Verifying your email...</h2>
+                <p>Please wait while we verify your email address.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/js/auth.js"></script>
+    <script>
+        // Email verification will be handled by auth.js automatically
+        // This page shows a loading state while verification happens
+        
+        // If no token in URL, show error
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        
+        if (!token) {
+            document.getElementById('verificationContent').innerHTML = `
+                <div style="font-size: 3rem; margin-bottom: 1rem;">❌</div>
+                <h2>Invalid Verification Link</h2>
+                <p>This verification link is invalid or malformed.</p>
+                <a href="/register" class="btn btn-primary">Register Again</a>
+            `;
+        }
+    </script>
+</body>
+</html>

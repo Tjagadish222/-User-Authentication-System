@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - User Authentication System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🔐 AuthSystem</a>
+            <ul class="nav-links">
+                <!-- Navigation will be populated by JavaScript -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Admin Dashboard Content -->
+    <div class="container">
+        <div id="adminContent">
+            <!-- Content will be loaded by JavaScript -->
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/js/auth.js"></script>
+    <script>
+        // Load admin dashboard content
+        async function loadAdminDashboard() {
+            const content = document.getElementById('adminContent');
+            
+            try {
+                const [adminData, usersData] = await Promise.all([
+                    authService.getAdminDashboard(),
+                    authService.getAllUsers()
+                ]);
+                
+                if (adminData && usersData) {
+                    content.innerHTML = `
+                        <h1>🛡️ Admin Dashboard</h1>
+                        
+                        <div class="dashboard-grid">
+                            <div class="card dashboard-card">
+                                <h3>📊 System Overview</h3>
+                                <p>${adminData.message}</p>
+                                <p><strong>Total Users:</strong> ${adminData.totalUsers}</p>
+                                <p><strong>Active Sessions:</strong> ${Math.floor(Math.random() * 10) + 1}</p>
+                            </div>
+                            
+                            <div class="card dashboard-card">
+                                <h3>👥 User Management</h3>
+                                <p>Manage user accounts and permissions</p>
+                                <button onclick="refreshUsers()" class="btn btn-primary">Refresh Users</button>
+                            </div>
+                            
+                            <div class="card dashboard-card">
+                                <h3>🔒 Security Settings</h3>
+                                <p>System security configuration</p>
+                                <button onclick="showAlert('Feature coming soon!', 'info')" class="btn btn-secondary">Configure</button>
+                            </div>
+                            
+                            <div class="card dashboard-card">
+                                <h3>📈 Analytics</h3>
+                                <p>System usage statistics</p>
+                                <p>Login attempts today: ${Math.floor(Math.random() * 50) + 10}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="admin-panel">
+                            <h2>User Management</h2>
+                            <div class="card">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Roles</th>
+                                            <th>Status</th>
+                                            <th>Created</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${usersData.map(user => `
+                                            <tr>
+                                                <td>${user.id}</td>
+                                                <td>${user.username}</td>
+                                                <td>${user.email}</td>
+                                                <td>${user.roles.map(r => r.name.replace('ROLE_', '')).join(', ')}</td>
+                                                <td>
+                                                    <span style="color: ${user.enabled ? '#27ae60' : '#e74c3c'}">
+                                                        ${user.enabled ? '✅ Active' : '❌ Inactive'}
+                                                    </span>
+                                                </td>
+                                                <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                                                <td>
+                                                    ${user.username !== 'admin' ? 
+                                                        `<button onclick="deleteUser(${user.id}, '${user.username}')" class="btn btn-danger" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Delete</button>` : 
+                                                        '<span style="color: #666;">Protected</span>'
+                                                    }
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('Failed to load admin data');
+                }
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="alert alert-error">
+                        <h3>Error Loading Admin Dashboard</h3>
+                        <p>Unable to load admin content. You may not have sufficient permissions.</p>
+                        <button onclick="window.location.href='/dashboard'" class="btn btn-primary">Go to Dashboard</button>
+                    </div>
+                `;
+            }
+        }
+
+        async function deleteUser(userId, username) {
+            if (confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+                try {
+                    const result = await authService.deleteUser(userId);
+                    if (result) {
+                        showAlert(`User "${username}" deleted successfully.`, 'success');
+                        loadAdminDashboard(); // Refresh the page
+                    } else {
+                        showAlert('Failed to delete user.', 'error');
+                    }
+                } catch (error) {
+                    showAlert('An error occurred while deleting the user.', 'error');
+                }
+            }
+        }
+
+        async function refreshUsers() {
+            showAlert('Refreshing user data...', 'info');
+            await loadAdminDashboard();
+            showAlert('User data refreshed!', 'success');
+        }
+
+        // Load content when page loads
+        document.addEventListener('DOMContentLoaded', loadAdminDashboard);
+    </script>
+</body>
+</html>
