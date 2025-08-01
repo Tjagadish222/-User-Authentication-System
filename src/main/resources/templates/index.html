@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Authentication System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🔐 AuthSystem</a>
+            <ul class="nav-links">
+                <!-- Navigation will be populated by JavaScript -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Welcome to AuthSystem</h1>
+            <p>A secure and modern user authentication system with role-based access control</p>
+            <div>
+                <a href="/register" class="btn btn-primary">Get Started</a>
+                <a href="/login" class="btn btn-secondary">Sign In</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <div class="container">
+        <div class="dashboard-grid">
+            <div class="card dashboard-card">
+                <h3>🔒 Secure Authentication</h3>
+                <p>JWT-based authentication with BCrypt password hashing for maximum security.</p>
+            </div>
+            
+            <div class="card dashboard-card">
+                <h3>📧 Email Verification</h3>
+                <p>Account activation through email verification ensures legitimate users.</p>
+            </div>
+            
+            <div class="card dashboard-card">
+                <h3>👥 Role-Based Access</h3>
+                <p>Admin and user roles with different access levels and permissions.</p>
+            </div>
+            
+            <div class="card dashboard-card">
+                <h3>📱 Modern UI</h3>
+                <p>Responsive design that works perfectly on desktop and mobile devices.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/js/auth.js"></script>
+</body>
+</html>

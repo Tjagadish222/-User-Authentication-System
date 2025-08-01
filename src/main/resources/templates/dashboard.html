@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - User Authentication System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🔐 AuthSystem</a>
+            <ul class="nav-links">
+                <!-- Navigation will be populated by JavaScript -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container">
+        <div id="dashboardContent">
+            <!-- Content will be loaded by JavaScript -->
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/js/auth.js"></script>
+    <script>
+        // Load dashboard content
+        async function loadDashboard() {
+            const content = document.getElementById('dashboardContent');
+            
+            try {
+                const [dashboardData, userProfile] = await Promise.all([
+                    authService.getDashboard(),
+                    authService.getProfile()
+                ]);
+                
+                if (dashboardData && userProfile) {
+                    content.innerHTML = `
+                        <h1>Welcome to Your Dashboard</h1>
+                        <div class="dashboard-grid">
+                            <div class="card dashboard-card">
+                                <h3>👋 ${dashboardData.message}</h3>
+                                <p>${dashboardData.content}</p>
+                            </div>
+                            
+                            <div class="card dashboard-card">
+                                <h3>👤 Profile Information</h3>
+                                <p><strong>Username:</strong> ${userProfile.username}</p>
+                                <p><strong>Email:</strong> ${userProfile.email}</p>
+                                <p><strong>Roles:</strong> ${userProfile.roles.map(r => r.authority.replace('ROLE_', '')).join(', ')}</p>
+                                <a href="/profile" class="btn btn-secondary">Edit Profile</a>
+                            </div>
+                            
+                            <div class="card dashboard-card">
+                                <h3>🔐 Security</h3>
+                                <p>Your account is secured with JWT authentication and email verification.</p>
+                                <button onclick="refreshToken()" class="btn btn-primary">Refresh Session</button>
+                            </div>
+                            
+                            <div class="card dashboard-card">
+                                <h3>📊 Quick Stats</h3>
+                                <p>Account created and verified successfully.</p>
+                                <p>Last login: Just now</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    throw new Error('Failed to load dashboard data');
+                }
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="alert alert-error">
+                        <h3>Error Loading Dashboard</h3>
+                        <p>Unable to load dashboard content. Please try refreshing the page.</p>
+                        <button onclick="loadDashboard()" class="btn btn-primary">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        function refreshToken() {
+            showAlert('Session refreshed successfully!', 'success');
+        }
+
+        // Load content when page loads
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

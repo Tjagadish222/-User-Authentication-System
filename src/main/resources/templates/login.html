@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - User Authentication System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🔐 AuthSystem</a>
+            <ul class="nav-links">
+                <!-- Navigation will be populated by JavaScript -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Login Form -->
+    <div class="container">
+        <div class="card auth-card">
+            <h2 class="text-center mb-3">Sign In</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-input" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-input" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+            </form>
+            
+            <div class="text-center mt-3">
+                <p>Don't have an account? <a href="/register">Sign up here</a></p>
+                <p><a href="#" onclick="showResendVerification()">Resend verification email</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resend Verification Modal -->
+    <div id="resendModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+        <div class="card" style="width: 400px; padding: 2rem;">
+            <h3>Resend Verification Email</h3>
+            <form id="resendForm">
+                <div class="form-group">
+                    <label for="resendEmail" class="form-label">Email</label>
+                    <input type="email" id="resendEmail" name="email" class="form-input" required>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">Send</button>
+                    <button type="button" onclick="hideResendVerification()" class="btn btn-secondary">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/js/auth.js"></script>
+    <script>
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const username = formData.get('username');
+            const password = formData.get('password');
+            
+            // Validate form
+            const errors = validateForm({ username, password });
+            if (Object.keys(errors).length > 0) {
+                displayFormErrors(errors);
+                return;
+            }
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const hideLoading = showLoading(submitBtn);
+            
+            try {
+                const result = await authService.login(username, password);
+                
+                if (result.success) {
+                    showAlert('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 1000);
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('An error occurred. Please try again.', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Resend verification form handler
+        document.getElementById('resendForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const email = formData.get('email');
+            
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const hideLoading = showLoading(submitBtn);
+            
+            try {
+                const response = await fetch('/api/auth/resend-verification?email=' + encodeURIComponent(email), {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Verification email sent successfully!', 'success');
+                    hideResendVerification();
+                } else {
+                    showAlert(result.message, 'error');
+                }
+            } catch (error) {
+                showAlert('An error occurred. Please try again.', 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function showResendVerification() {
+            document.getElementById('resendModal').classList.remove('hidden');
+        }
+
+        function hideResendVerification() {
+            document.getElementById('resendModal').classList.add('hidden');
+        }
+
+        // Redirect if already logged in
+        if (authService.isAuthenticated()) {
+            window.location.href = '/dashboard';
+        }
+    </script>
+</body>
+</html>
